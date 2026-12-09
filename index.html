@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MK COFFEE ROASTERS 로스팅 결과 분석 계산기">
+  <title>MKCR Roast Tools</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <img class="brand-logo" src="mkcr-logo.png" width="1145" height="1374"
+        alt="MK COFFEE ROASTERS · 엠케이커피로스터스">
+      <h1>MKCR<br>Roast Tools<span class="period">.</span></h1>
+      <p>로스팅 결과 분석 계산기 <span lang="en">Roasting Analysis Calculator</span></p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <button id="example">예시 불러오기 <small lang="en">Load example</small></button>
+      <button id="reset">초기화 <small lang="en">Reset</small></button>
+    </div>
+    <p class="intro">측정값을 입력하면 결과가 자동으로 계산됩니다. <small lang="en">Results update as you type.</small></p>
+    <form id="calculator" novalidate autocomplete="off"></form>
+    <section class="manage" aria-label="결과 관리 / Manage results">
+      <button id="copy" class="primary">결과 복사 <small lang="en">Copy results</small></button>
+      <button id="save">이 기기에 저장 <small lang="en">Save on this device</small></button>
+      <p id="status" role="status"></p>
+      <textarea id="manual-copy" aria-label="복사할 결과 / Results to copy" rows="7" readonly hidden></textarea>
+    </section>
+  </main>
+  <footer class="wrap">MK COFFEE ROASTERS <span>엠케이커피로스터스</span></footer>
+</body>
+</html>

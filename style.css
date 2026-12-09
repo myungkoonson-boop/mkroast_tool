@@ -10,8 +10,8 @@ h1 { font-size: clamp(3rem, 9vw, 6rem); line-height: .93; letter-spacing: -.075e
 .hero p span { display: block; color: #ccc; font-size: .875rem; }
 .toolbar, .manage { display: flex; flex-wrap: wrap; gap: .65rem; }
 .toolbar { margin-top: 1.25rem; }
-button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid #171717; color: inherit; background: #fff; padding: .55rem .85rem; min-height: 3rem; text-align: left; }
-button:hover { background: #e8e8e8; }
+button, .history-link { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid #171717; color: inherit; background: #fff; padding: .55rem .85rem; min-height: 3rem; text-align: left; text-decoration: none; }
+button:hover, .history-link:hover { background: #e8e8e8; }
 .primary { background: #171717; color: #fff; }
 .primary:hover { background: #373737; }
 small { display: block; font-size: .875rem; font-weight: 450; }
@@ -40,6 +40,11 @@ dd { margin: .15rem 0 0; font-size: 1.3rem; font-weight: 750; font-variant-numer
 .legend i { display: inline-block; width: .75rem; height: .75rem; margin-right: .25rem; border: 1px solid #777; }
 .manage { margin-top: 1rem; }
 #status { flex-basis: 100%; margin: 0; }
+.history { margin-top: 1rem; }
+#history-list { list-style: none; margin: 0; padding: 0; }
+#history-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; border-top: 1px solid #ccc; padding: .75rem 0; }
+#history-list li:last-child { padding-bottom: 0; }
+#history-list small { color: #555; }
 footer { margin-block: 1.5rem; border-top: 1px solid #aaa; padding-top: 1rem; font-size: .875rem; font-weight: 750; }
 footer span { display: block; font-weight: 400; }
 @media (min-width: 50rem) {

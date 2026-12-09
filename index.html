@@ -21,6 +21,7 @@
     <div class="toolbar">
       <button id="example">예시 불러오기 <small lang="en">Load example</small></button>
       <button id="reset">초기화 <small lang="en">Reset</small></button>
+      <a class="history-link" href="#history">저장 기록 <small lang="en">Saved records</small></a>
     </div>
     <p class="intro">측정값을 입력하면 결과가 자동으로 계산됩니다. <small lang="en">Results update as you type.</small></p>
     <form id="calculator" novalidate autocomplete="off"></form>
@@ -29,6 +30,11 @@
       <button id="save">이 기기에 저장 <small lang="en">Save on this device</small></button>
       <p id="status" role="status"></p>
       <textarea id="manual-copy" aria-label="복사할 결과 / Results to copy" rows="7" readonly hidden></textarea>
+    </section>
+    <section class="panel history" id="history" aria-labelledby="history-title">
+      <h2 id="history-title">저장 기록<small lang="en">Saved records</small></h2>
+      <p id="history-state" class="hint"></p>
+      <ul id="history-list"></ul>
     </section>
   </main>
   <footer class="wrap">MK COFFEE ROASTERS <span>엠케이커피로스터스</span></footer>

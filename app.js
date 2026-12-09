@@ -56,6 +56,7 @@ const fields = sections.flatMap(section => section[3]);
 const metrics = sections.flatMap(section => section[4]);
 const phases = [['건조', 'Drying', 'dryRatio'], ['마이야르', 'Maillard', 'maillardRatio'], ['발현', 'Development', 'dtr']];
 const storageKey = 'mkcr-roast-tools:v1';
+const recordPrefix = 'mkcr-roast-tools:record:';
 
 function parse(raw, kind) {
   const value = String(raw ?? '').trim().replace(',', '.');
@@ -135,6 +136,8 @@ function init() {
   const form = byId('calculator');
   const status = byId('status');
   const manual = byId('manual-copy');
+  const history = byId('history-list');
+  const historyState = byId('history-state');
   const graph = `
     <div id="phase-graph" hidden>
       <div class="phase-bar" aria-hidden="true">${phases.map(() => '<span></span>').join('')}</div>
@@ -187,15 +190,73 @@ function init() {
     return { errors, results };
   }
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && typeof saved === 'object') {
-      fill(saved);
-      status.textContent = '저장된 입력을 불러왔습니다. / Saved inputs restored.';
+  function refreshHistory() {
+    const records = [];
+    historyState.textContent = '';
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key !== storageKey && !key?.startsWith(recordPrefix)) continue;
+        let saved;
+        try {
+          saved = JSON.parse(localStorage.getItem(key));
+        } catch {
+          historyState.textContent = '일부 저장 기록을 읽을 수 없습니다. / Some saved records are unavailable.';
+          continue;
+        }
+        const record = key === storageKey ? { data: saved, savedAt: 0 } : saved;
+        if (record?.data && typeof record.data === 'object' && Number.isFinite(record.savedAt)) {
+          records.push(record);
+        }
+      }
+    } catch {
+      historyState.textContent = '저장 기록을 모두 읽을 수 없습니다. / Some or all saved records are unavailable.';
     }
-  } catch {
-    status.textContent = '저장된 입력을 읽을 수 없습니다. / Saved inputs unavailable.';
+    records.sort((a, b) => b.savedAt - a.savedAt);
+    history.replaceChildren();
+    historyState.textContent ||= records.length ? '' : '저장된 기록이 없습니다. / No saved records.';
+    for (const record of records) {
+      const item = document.createElement('li');
+      const label = document.createElement('div');
+      const date = record.savedAt ? new Date(record.savedAt).toLocaleString('ko-KR') : '이전 저장 기록 / Earlier saved record';
+      label.textContent = date;
+      const summary = document.createElement('small');
+      const { results } = calculate(record.data);
+      const preview = [
+        ['loss', '무게감소율 / Weight Loss', '%'],
+        ['dtr', 'DTR', '%'],
+        ['ror', 'RoR', '°C/min'],
+        ['deltaTemp', 'ΔT', '°C'],
+        ['color', 'GB − WB', ''],
+        ['volume', '부피증가율 / Volume Expansion', '%']
+      ];
+      summary.textContent = preview.filter(([id]) => results[id] !== undefined)
+        .map(([id, name, unit]) => `${name} ${withUnit(results[id], unit)}`).join(' · ');
+      label.append(summary);
+      const load = document.createElement('button');
+      load.type = 'button';
+      load.textContent = '불러오기 / Load';
+      load.setAttribute('aria-label', `${date} 기록 불러오기 / Load record`);
+      load.addEventListener('click', () => {
+        fill(record.data);
+        render();
+        status.textContent = '저장 기록을 불러왔습니다. / Saved record loaded.';
+        byId(fields[0][0]).focus();
+      });
+      item.append(label, load);
+      history.append(item);
+    }
+    return records;
   }
+
+  const latest = refreshHistory()[0];
+  if (latest) {
+    fill(latest.data);
+    status.textContent = '최근 저장 기록을 불러왔습니다. / Latest saved record restored.';
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === null || event.key === storageKey || event.key.startsWith(recordPrefix)) refreshHistory();
+  });
   render();
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', () => {
@@ -210,12 +271,7 @@ function init() {
   byId('reset').addEventListener('click', () => {
     fill({});
     render();
-    try {
-      localStorage.removeItem(storageKey);
-      status.textContent = '입력과 저장 기록을 지웠습니다. / Inputs and saved record cleared.';
-    } catch {
-      status.textContent = '입력을 지웠습니다. 저장 기록에 접근할 수 없습니다. / Inputs cleared. Stored record unavailable.';
-    }
+    status.textContent = '현재 입력을 초기화했습니다. / Current inputs cleared.';
   });
   byId('save').addEventListener('click', () => {
     const { errors } = render();
@@ -225,7 +281,10 @@ function init() {
       return;
     }
     try {
-      localStorage.setItem(storageKey, JSON.stringify(data));
+      const savedAt = Date.now();
+      const key = recordPrefix + savedAt + ':' + Math.random().toString(36).slice(2);
+      localStorage.setItem(key, JSON.stringify({ savedAt, data }));
+      refreshHistory();
       status.textContent = '이 브라우저에 저장했습니다. / Saved in this browser.';
     } catch {
       status.textContent = '이 브라우저에서 저장할 수 없습니다. / Browser storage unavailable.';
